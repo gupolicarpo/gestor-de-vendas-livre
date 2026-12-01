@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balcão — conectando</title>
+<style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem;color:#222}code{background:#f2f2f2;padding:.2rem .4rem;border-radius:4px;word-break:break-all}</style>
+</head><body>
+<h1>Conectando ao Balcão…</h1>
+<p id="msg">Voltando para o app no seu computador.</p>
+<script>
+// Recebe o retorno do login do Mercado Livre e devolve para o app local.
+// Nada é guardado nem enviado a outro lugar: a página só repassa o código ao seu computador.
+const q = new URLSearchParams(location.search);
+const code = q.get("code"), state = q.get("state") || "", err = q.get("error");
+const msg = document.getElementById("msg");
+if (err) {
+  msg.textContent = "O Mercado Livre recusou a conexão: " + err;
+} else if (!code) {
+  msg.textContent = "Nenhum código recebido. Volte ao app e clique em Conectar de novo.";
+} else {
+  const port = (state.split(".")[1]) || "5317"; // o app manda a porta dentro do state
+  const local = "http://localhost:" + encodeURIComponent(port) + "/callback?code=" + encodeURIComponent(code) + "&state=" + encodeURIComponent(state);
+  location.replace(local);
+  setTimeout(() => {
+    msg.innerHTML = "Se o app não abriu, confira se ele está rodando e copie este código para ele:<br><code>" + code.replace(/[<>&]/g, "") + "</code>";
+  }, 3000);
+}
+</script>
+</body></html>
